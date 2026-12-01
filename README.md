@@ -1,36 +1,26 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 🤖 RoboAlgo: Petualangan Algoritma Robot
 
-## Getting Started
+Media permainan edukasi berbasis web (**Next.js + TypeScript + Tailwind CSS**) untuk melatih kemampuan **Computational Thinking (Aspek Algoritma)** bagi siswa **SD Kelas 5**.
 
-First, run the development server:
+## 👨‍💻 Profil Pengembang
+- **Nama Game**: RoboAlgo: Petualangan Algoritma Robot
+- **Nama**: Riskya Egi Pratama
+- **NIM**: A710230031
+- **Alamat**: Kartasura
+- **Universitas**: Universitas Muhammadiyah Surakarta (UMS)
+
+## 🎮 Fitur & Mode Permainan
+1. **🗺️ Mode Labirin**: Menyusun balok runtunan, perulangan (*loop*), dan sensor kondisi jalan.
+2. **🧊 Mode Labirin 3D**: Eksplorasi lorong labirin ruang 3D interaktif dengan kontrol rotasi kamera.
+3. **🧮 Mode Misi Matematika**: Tantangan algoritma rute yang dipadukan operasi hitung SD Kelas 5 (`+`, `-`, `×`, `÷`).
+4. **✈️ Mode Drone Terbang**: Navigasi sudut derajat (`0°–360°`) menggunakan kompas interaktif dan logika koordinat `(x, y)`.
+5. **💡 Panduan Debugging Terbatas**: Sistem bantuan bertingkat maksimal 2 kali per level (`2/2`) saat terjadi kesalahan program.
+
+## 🚀 Cara Menjalankan Proyek Secara Lokal
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Buka [http://localhost:3000](http://localhost:3000) di browser untuk memainkan game.
