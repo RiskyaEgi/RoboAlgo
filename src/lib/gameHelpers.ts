@@ -1,4 +1,11 @@
-import { Direction, DroneWall, PathDirection } from '@/types/game';
+import {
+  Direction,
+  DroneWall,
+  ExecutionSpeed,
+  GameMode,
+  PathDirection,
+  RobotSkinId,
+} from '@/types/game';
 
 /** Node pohon blok generik untuk workspace Labirin maupun Drone */
 export interface TreeBlockNode {
@@ -324,15 +331,72 @@ export function distToSegment(px: number, py: number, w: DroneWall): number {
   return Math.hypot(px - projX, py - projY);
 }
 
-/** Muat data bintang tersimpan dari localStorage secara aman */
-export function loadStarsFromStorage(key: string): Record<number, number> {
-  if (typeof window === 'undefined') return {};
+export const STORAGE_KEYS = {
+  MAZE_STARS: 'roboalgo_stars',
+  MAZE3D_STARS: 'roboalgo_3d_stars',
+  MATH_STARS: 'roboalgo_math_stars',
+  DRONE_STARS: 'roboalgo_drone_stars',
+  GRID_PROGRAMS: 'roboalgo_saved_programs',
+  DRONE_PROGRAMS: 'roboalgo_saved_drone_programs',
+  HINTS_USED: 'roboalgo_hints_used',
+  SESSION: 'roboalgo_session',
+} as const;
+
+export interface SavedSessionState {
+  mode: GameMode;
+  lastLevelIdxByMode: Record<GameMode, number>;
+  skin: RobotSkinId;
+  speed: ExecutionSpeed;
+}
+
+export const DEFAULT_SESSION_STATE: SavedSessionState = {
+  mode: 'maze',
+  lastLevelIdxByMode: {
+    maze: 0,
+    maze3d: 0,
+    math: 0,
+    drone: 0,
+  },
+  skin: 'boti',
+  speed: 'normal',
+};
+
+/** Muat objek JSON dari localStorage secara aman */
+export function loadJsonFromStorage<T>(key: string, fallback: T): T {
+  if (typeof window === 'undefined') return fallback;
   try {
     const raw = localStorage.getItem(key);
-    return raw ? (JSON.parse(raw) as Record<number, number>) : {};
+    return raw ? (JSON.parse(raw) as T) : fallback;
   } catch {
-    return {};
+    return fallback;
   }
+}
+
+/** Simpan objek JSON ke localStorage secara aman */
+export function saveJsonToStorage<T>(key: string, value: T): void {
+  if (typeof window === 'undefined') return;
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // ignore storage quota errors
+  }
+}
+
+/** Hapus seluruh progres, bintang, susunan blok, dan sesi permainan dari localStorage */
+export function clearAllRoboAlgoStorage(): void {
+  if (typeof window === 'undefined') return;
+  try {
+    Object.values(STORAGE_KEYS).forEach((key) => {
+      localStorage.removeItem(key);
+    });
+  } catch {
+    // ignore storage errors
+  }
+}
+
+/** Muat data bintang tersimpan dari localStorage secara aman */
+export function loadStarsFromStorage(key: string): Record<number, number> {
+  return loadJsonFromStorage<Record<number, number>>(key, {});
 }
 
 /** Simpan perolehan bintang terbaik ke localStorage secara aman */
@@ -345,11 +409,7 @@ export function saveBestStarsToStorage(
   setter((prev) => {
     const best = Math.max(prev[levelId] || 0, stars);
     const updated = { ...prev, [levelId]: best };
-    try {
-      localStorage.setItem(key, JSON.stringify(updated));
-    } catch {
-      // ignore storage quota errors
-    }
+    saveJsonToStorage(key, updated);
     return updated;
   });
 }

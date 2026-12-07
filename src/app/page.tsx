@@ -21,19 +21,25 @@ import { DRONE_LEVELS } from '@/data/droneLevels';
 import { MAZE3D_LEVELS } from '@/data/maze3dLevels';
 import { sound } from '@/lib/audio';
 import {
+  clearAllRoboAlgoStorage,
   countGridValue,
   countTreeBlocks,
+  DEFAULT_SESSION_STATE,
   distToSegment,
   findCell,
   hasPathOnGrid,
   insertTreeBlock,
   isInsideRepeatLoop,
+  loadJsonFromStorage,
   loadStarsFromStorage,
   moveTreeBlock,
   relocateTreeBlock,
   removeTreeBlock,
   saveBestStarsToStorage,
+  SavedSessionState,
+  saveJsonToStorage,
   stepCoord,
+  STORAGE_KEYS,
   turnLeftDir,
   turnRightDir,
   updateTreeBlock,
@@ -48,6 +54,7 @@ import { CodePanel, TargetSlot } from '@/components/CodePanel';
 import { DroneBoard } from '@/components/DroneBoard';
 import { DroneWorkspace, DroneTargetSlot } from '@/components/DroneWorkspace';
 import { SuccessModal } from '@/components/SuccessModal';
+import { ResetAllModal } from '@/components/ResetAllModal';
 import { Play, RotateCcw, Gauge, Lightbulb, Lock } from 'lucide-react';
 
 const MAX_HINTS_PER_LEVEL = 2;
@@ -116,54 +123,19 @@ export default function Home() {
   const [mathStars, setMathStars] = useState<Record<number, number>>({});
   const [droneStars, setDroneStars] = useState<Record<number, number>>({});
 
+  // Saved Programs & Session State (Persisted Across Reloads & Level Switches)
+  const [lastLevelIdxByMode, setLastLevelIdxByMode] = useState<Record<GameMode, number>>(
+    DEFAULT_SESSION_STATE.lastLevelIdxByMode
+  );
+  const [savedGridPrograms, setSavedGridPrograms] = useState<Record<string, BlockItem[]>>({});
+  const [savedDronePrograms, setSavedDronePrograms] = useState<Record<number, DroneBlock[]>>({});
+  const [isResetAllModalOpen, setIsResetAllModalOpen] = useState<boolean>(false);
+
   // Limited Debugging Hint System
   const [hintsUsedMap, setHintsUsedMap] = useState<Record<string, number>>({});
   const [activeHintText, setActiveHintText] = useState<string | null>(null);
 
   const cancelExecutionRef = useRef<boolean>(false);
-
-  // Hydrate saved stars asynchronously after mount to prevent cascading sync renders
-  useEffect(() => {
-    let cancelled = false;
-    Promise.resolve().then(() => {
-      if (cancelled) return;
-      setMazeStars(loadStarsFromStorage('roboalgo_stars'));
-      setMaze3dStars(loadStarsFromStorage('roboalgo_3d_stars'));
-      setMathStars(loadStarsFromStorage('roboalgo_math_stars'));
-      setDroneStars(loadStarsFromStorage('roboalgo_drone_stars'));
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  const updateBlocksWithHistory = (updater: (prev: BlockItem[]) => BlockItem[]) => {
-    setBlocks((prev) => {
-      setHistory((h) => [...h.slice(-19), prev]);
-      return updater(prev);
-    });
-  };
-
-  const updateDroneBlocksWithHistory = (updater: (prev: DroneBlock[]) => DroneBlock[]) => {
-    setDroneBlocks((prev) => {
-      setDroneHistory((h) => [...h.slice(-19), prev]);
-      return updater(prev);
-    });
-  };
-
-  const handleUndo = () => {
-    if (mode === 'drone') {
-      if (droneHistory.length === 0) return;
-      const previous = droneHistory[droneHistory.length - 1];
-      setDroneHistory((h) => h.slice(0, -1));
-      setDroneBlocks(previous);
-      return;
-    }
-    if (history.length === 0) return;
-    const previous = history[history.length - 1];
-    setHistory((h) => h.slice(0, -1));
-    setBlocks(previous);
-  };
 
   const resetRobotOnly = useCallback((lvl: MazeLevel, droneLvl: DroneLevel) => {
     cancelExecutionRef.current = true;
@@ -188,6 +160,128 @@ export default function Home() {
     setIsSuccessModalOpen(false);
   }, []);
 
+  // Hydrate saved stars, block programs, hints, and last active session after mount
+  useEffect(() => {
+    let cancelled = false;
+    Promise.resolve().then(() => {
+      if (cancelled) return;
+      setMazeStars(loadStarsFromStorage(STORAGE_KEYS.MAZE_STARS));
+      setMaze3dStars(loadStarsFromStorage(STORAGE_KEYS.MAZE3D_STARS));
+      setMathStars(loadStarsFromStorage(STORAGE_KEYS.MATH_STARS));
+      setDroneStars(loadStarsFromStorage(STORAGE_KEYS.DRONE_STARS));
+
+      const loadedGridProgs = loadJsonFromStorage<Record<string, BlockItem[]>>(
+        STORAGE_KEYS.GRID_PROGRAMS,
+        {}
+      );
+      const loadedDroneProgs = loadJsonFromStorage<Record<number, DroneBlock[]>>(
+        STORAGE_KEYS.DRONE_PROGRAMS,
+        {}
+      );
+      const loadedHints = loadJsonFromStorage<Record<string, number>>(
+        STORAGE_KEYS.HINTS_USED,
+        {}
+      );
+      const loadedSession = loadJsonFromStorage<SavedSessionState>(
+        STORAGE_KEYS.SESSION,
+        DEFAULT_SESSION_STATE
+      );
+
+      setSavedGridPrograms(loadedGridProgs);
+      setSavedDronePrograms(loadedDroneProgs);
+      setHintsUsedMap(loadedHints);
+
+      const restoredMode: GameMode = loadedSession.mode || 'maze';
+      const restoredLastMap: Record<GameMode, number> = {
+        ...DEFAULT_SESSION_STATE.lastLevelIdxByMode,
+        ...(loadedSession.lastLevelIdxByMode || {}),
+      };
+      const rawIdx = restoredLastMap[restoredMode] ?? 0;
+      const safeIdx = Math.max(0, Math.min(9, rawIdx));
+
+      const targetGridList =
+        restoredMode === 'math'
+          ? MATH_LEVELS
+          : restoredMode === 'maze3d'
+            ? MAZE3D_LEVELS
+            : MAZE_LEVELS;
+      const targetGridLvl = targetGridList[safeIdx] || targetGridList[0];
+      const targetDroneLvl = DRONE_LEVELS[safeIdx] || DRONE_LEVELS[0];
+
+      setMode(restoredMode);
+      setLastLevelIdxByMode(restoredLastMap);
+      setCurrentLevelIdx(safeIdx);
+      if (loadedSession.skin) setSkin(loadedSession.skin);
+      if (loadedSession.speed) setSpeed(loadedSession.speed);
+      sound.setBgmMode(restoredMode);
+
+      resetRobotOnly(targetGridLvl, targetDroneLvl);
+      setBlocks(loadedGridProgs[`${restoredMode}-${targetGridLvl.id}`] || []);
+      setDroneBlocks(loadedDroneProgs[targetDroneLvl.id] || []);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [resetRobotOnly]);
+
+  const persistSession = (partial: Partial<SavedSessionState>) => {
+    const nextSession: SavedSessionState = {
+      mode,
+      lastLevelIdxByMode,
+      skin,
+      speed,
+      ...partial,
+    };
+    saveJsonToStorage(STORAGE_KEYS.SESSION, nextSession);
+  };
+
+  const persistGridProgram = (targetMode: GameMode, levelId: number, nextBlocks: BlockItem[]) => {
+    const progKey = `${targetMode}-${levelId}`;
+    setSavedGridPrograms((prev) => {
+      const updated = { ...prev, [progKey]: nextBlocks };
+      saveJsonToStorage(STORAGE_KEYS.GRID_PROGRAMS, updated);
+      return updated;
+    });
+  };
+
+  const persistDroneProgram = (levelId: number, nextBlocks: DroneBlock[]) => {
+    setSavedDronePrograms((prev) => {
+      const updated = { ...prev, [levelId]: nextBlocks };
+      saveJsonToStorage(STORAGE_KEYS.DRONE_PROGRAMS, updated);
+      return updated;
+    });
+  };
+
+  const updateBlocksWithHistory = (updater: (prev: BlockItem[]) => BlockItem[]) => {
+    const next = updater(blocks);
+    setHistory((h) => [...h.slice(-19), blocks]);
+    setBlocks(next);
+    persistGridProgram(mode, currentLevel.id, next);
+  };
+
+  const updateDroneBlocksWithHistory = (updater: (prev: DroneBlock[]) => DroneBlock[]) => {
+    const next = updater(droneBlocks);
+    setDroneHistory((h) => [...h.slice(-19), droneBlocks]);
+    setDroneBlocks(next);
+    persistDroneProgram(currentDroneLevel.id, next);
+  };
+
+  const handleUndo = () => {
+    if (mode === 'drone') {
+      if (droneHistory.length === 0) return;
+      const previous = droneHistory[droneHistory.length - 1];
+      setDroneHistory((h) => h.slice(0, -1));
+      setDroneBlocks(previous);
+      persistDroneProgram(currentDroneLevel.id, previous);
+      return;
+    }
+    if (history.length === 0) return;
+    const previous = history[history.length - 1];
+    setHistory((h) => h.slice(0, -1));
+    setBlocks(previous);
+    persistGridProgram(mode, currentLevel.id, previous);
+  };
+
   const handleChangeMode = (newMode: GameMode) => {
     if (newMode === mode) return;
     sound.setBgmMode(newMode);
@@ -197,12 +291,17 @@ export default function Home() {
         : newMode === 'maze3d'
           ? MAZE3D_LEVELS
           : MAZE_LEVELS;
+    const savedIdx = Math.max(0, Math.min(9, lastLevelIdxByMode[newMode] ?? 0));
+    const nextGridLvl = targetGridList[savedIdx] || targetGridList[0];
+    const nextDroneLvl = DRONE_LEVELS[savedIdx] || DRONE_LEVELS[0];
+
     setMode(newMode);
-    setCurrentLevelIdx(0);
-    resetRobotOnly(targetGridList[0], DRONE_LEVELS[0]);
-    setBlocks([]);
+    setCurrentLevelIdx(savedIdx);
+    persistSession({ mode: newMode });
+    resetRobotOnly(nextGridLvl, nextDroneLvl);
+    setBlocks(savedGridPrograms[`${newMode}-${nextGridLvl.id}`] || []);
     setHistory([]);
-    setDroneBlocks([]);
+    setDroneBlocks(savedDronePrograms[nextDroneLvl.id] || []);
     setDroneHistory([]);
     setTargetSlot({ parentId: null, branch: 'children' });
     setDroneTargetSlot({ parentId: null, branch: 'children' });
@@ -211,17 +310,44 @@ export default function Home() {
   const handleSelectLevel = (levelId: number) => {
     const idx = levelId - 1;
     if (idx < 0 || idx >= 10) return;
+    const nextGridLvl = gridLevelsList[idx] || gridLevelsList[0];
+    const nextDroneLvl = DRONE_LEVELS[idx] || DRONE_LEVELS[0];
+    const nextLastMap = { ...lastLevelIdxByMode, [mode]: idx };
+
     setCurrentLevelIdx(idx);
-    resetRobotOnly(
-      gridLevelsList[idx] || gridLevelsList[0],
-      DRONE_LEVELS[idx] || DRONE_LEVELS[0]
-    );
+    setLastLevelIdxByMode(nextLastMap);
+    persistSession({ lastLevelIdxByMode: nextLastMap });
+    resetRobotOnly(nextGridLvl, nextDroneLvl);
+    setBlocks(savedGridPrograms[`${mode}-${nextGridLvl.id}`] || []);
+    setHistory([]);
+    setDroneBlocks(savedDronePrograms[nextDroneLvl.id] || []);
+    setDroneHistory([]);
+    setTargetSlot({ parentId: null, branch: 'children' });
+    setDroneTargetSlot({ parentId: null, branch: 'children' });
+  };
+
+  const handleResetAllGames = () => {
+    clearAllRoboAlgoStorage();
+    setMazeStars({});
+    setMaze3dStars({});
+    setMathStars({});
+    setDroneStars({});
+    setSavedGridPrograms({});
+    setSavedDronePrograms({});
+    setHintsUsedMap({});
+    setLastLevelIdxByMode(DEFAULT_SESSION_STATE.lastLevelIdxByMode);
+    setMode('maze');
+    setCurrentLevelIdx(0);
+    sound.setBgmMode('maze');
+    resetRobotOnly(MAZE_LEVELS[0], DRONE_LEVELS[0]);
     setBlocks([]);
     setHistory([]);
     setDroneBlocks([]);
     setDroneHistory([]);
     setTargetSlot({ parentId: null, branch: 'children' });
     setDroneTargetSlot({ parentId: null, branch: 'children' });
+    setIsResetAllModalOpen(false);
+    setActiveView('game');
   };
 
   const usedBlocksCount =
@@ -401,6 +527,7 @@ export default function Home() {
     const tickDelay = speed === 'slow' ? 75 : speed === 'normal' ? 42 : 20;
     const STEP_DIST = 1.6;
     let ticks = 0;
+    let passedGoalWithoutChip = false;
 
     while (ticks < 220 && !cancelExecutionRef.current) {
       ticks += 1;
@@ -433,7 +560,11 @@ export default function Home() {
         sound.playFail();
         setStatus('failed');
         setActiveBlockId(null);
-        setFeedbackMsg('Ups! Drone terbang keluar batas area langit. Perbaiki sudut arahnya!');
+        setFeedbackMsg(
+          passedGoalWithoutChip && !curHasChip
+            ? 'Drone melewati tujuan 🎯, tapi Chip Energi ⚡ belum diambil! Ambil Chip terlebih dahulu.'
+            : 'Ups! Drone terbang keluar batas area langit. Perbaiki sudut arahnya!'
+        );
         return;
       }
 
@@ -462,24 +593,18 @@ export default function Home() {
       }
 
       const dGoal = Math.hypot(curX - currentDroneLevel.goal.x, curY - currentDroneLevel.goal.y);
-      if (dGoal < 6.5) {
+      if (dGoal < 7.2) {
         if (currentDroneLevel.chip && !curHasChip) {
-          sound.playFail();
-          setStatus('failed');
+          passedGoalWithoutChip = true;
+        } else {
           setActiveBlockId(null);
-          setFeedbackMsg(
-            'Drone sampai di tujuan, tapi Chip Energi ⚡ belum diambil! Ambil Chip terlebih dahulu.'
-          );
+          setStatus('success');
+          const stars = usedBlocksCount <= currentDroneLevel.optimalBlocks ? 3 : 2;
+          setEarnedStarsModal(stars);
+          saveBestStarsToStorage('roboalgo_drone_stars', currentDroneLevel.id, stars, setDroneStars);
+          setIsSuccessModalOpen(true);
           return;
         }
-
-        setActiveBlockId(null);
-        setStatus('success');
-        const stars = usedBlocksCount <= currentDroneLevel.optimalBlocks ? 3 : 2;
-        setEarnedStarsModal(stars);
-        saveBestStarsToStorage('roboalgo_drone_stars', currentDroneLevel.id, stars, setDroneStars);
-        setIsSuccessModalOpen(true);
-        return;
       }
 
       await new Promise((res) => setTimeout(res, tickDelay));
@@ -489,7 +614,11 @@ export default function Home() {
     sound.playFail();
     setStatus('failed');
     setActiveBlockId(null);
-    setFeedbackMsg('Waktu terbang habis! Drone belum sampai ke tujuan 🎯.');
+    setFeedbackMsg(
+      passedGoalWithoutChip && !curHasChip
+        ? 'Drone sempat melewati tujuan 🎯, tapi Chip Energi ⚡ belum diambil! Ambil Chip terlebih dahulu.'
+        : 'Waktu terbang habis! Drone belum sampai ke tujuan 🎯.'
+    );
   };
 
   const handleRunProgram = async () => {
@@ -725,9 +854,10 @@ export default function Home() {
 
   const cycleSpeed = () => {
     sound.playClick();
-    if (speed === 'slow') setSpeed('normal');
-    else if (speed === 'normal') setSpeed('fast');
-    else setSpeed('slow');
+    const nextSpeed: ExecutionSpeed =
+      speed === 'slow' ? 'normal' : speed === 'normal' ? 'fast' : 'slow';
+    setSpeed(nextSpeed);
+    persistSession({ speed: nextSpeed });
   };
 
   const activeStarsMap =
@@ -794,9 +924,21 @@ export default function Home() {
       hintText = `Panduan 2 (Strategi Optimal): ${activeLevelObj.tip} (Usahakan menggunakan ≤ ${activeLevelObj.optimalBlocks} blok perintah).`;
     }
 
-    setHintsUsedMap((prev) => ({ ...prev, [hintKey]: nextHintStep }));
+    setHintsUsedMap((prev) => {
+      const updated = { ...prev, [hintKey]: nextHintStep };
+      saveJsonToStorage(STORAGE_KEYS.HINTS_USED, updated);
+      return updated;
+    });
     setActiveHintText(hintText);
   };
+
+  const sumStars = (map: Record<number, number>) =>
+    Object.values(map).reduce((acc, val) => acc + val, 0);
+  const totalStarsAllModes =
+    sumStars(mazeStars) + sumStars(maze3dStars) + sumStars(mathStars) + sumStars(droneStars);
+  const savedProgramsCount =
+    Object.values(savedGridPrograms).filter((arr) => arr.length > 0).length +
+    Object.values(savedDronePrograms).filter((arr) => arr.length > 0).length;
 
   return (
     <div className="min-h-screen bg-[#f4f6f9] flex flex-col font-sans text-slate-800">
@@ -815,7 +957,11 @@ export default function Home() {
         levelStars={activeStarsMap}
         onSelectLevel={handleSelectLevel}
         skin={skin}
-        onChangeSkin={(newSkin) => setSkin(newSkin)}
+        onChangeSkin={(newSkin) => {
+          setSkin(newSkin);
+          persistSession({ skin: newSkin });
+        }}
+        onOpenResetAll={() => setIsResetAllModalOpen(true)}
       />
 
       {activeView === 'rules' ? (
@@ -1071,6 +1217,14 @@ export default function Home() {
           const nextIdx = currentLevelIdx < 9 ? currentLevelIdx + 1 : 0;
           handleSelectLevel(nextIdx + 1);
         }}
+      />
+
+      <ResetAllModal
+        isOpen={isResetAllModalOpen}
+        totalStarsAllModes={totalStarsAllModes}
+        savedProgramsCount={savedProgramsCount}
+        onCancel={() => setIsResetAllModalOpen(false)}
+        onConfirmReset={handleResetAllGames}
       />
     </div>
   );

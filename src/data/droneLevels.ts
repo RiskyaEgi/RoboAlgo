@@ -113,34 +113,34 @@ export const DRONE_LEVELS: DroneLevel[] = [
     tip: 'Tembok vertikal menghalangi tengah bawah! Jika belum punya Chip ⚡: naik dulu sampai y < 80 -> 90°, lalu ke kanan 0°!',
   },
 
-  // LEVEL 9: Lompati Tembok dari Kanan ke Kiri
+  // LEVEL 9: Terbang Melewati Celah Bawah Laser (Mudah & Intuitif)
   {
     id: 9,
-    title: 'Lintasan Tinggi',
-    start: { x: 80, y: 20 },
-    chip: { x: 20, y: 80 },
-    goal: { x: 80, y: 80 },
-    walls: [{ x1: 50, y1: 0, x2: 50, y2: 65 }],
+    title: 'Terowongan Bawah Laser',
+    start: { x: 20, y: 80 },
+    chip: { x: 20, y: 20 },
+    goal: { x: 80, y: 20 },
+    walls: [{ x1: 50, y1: 42, x2: 50, y2: 100 }],
     availableBlocks: ['HEADING', 'IF', 'IF_ELSE'],
-    availableConds: ['NO_CHIP', 'Y_LT', 'Y_GT'],
-    optimalBlocks: 5,
-    tip: 'Naik ke atas (90°) selama y < 80, lalu terbang ke kiri (180°) mengambil Chip, terakhir kembali ke kanan (0°)!',
+    availableConds: ['NO_CHIP', 'X_LT', 'X_GT', 'Y_LT', 'Y_GT'],
+    optimalBlocks: 3,
+    tip: 'Tembok laser menggantung di atas! Gunakan "jika tidak punya Chip ⚡ -> arah 270° (turun)", dan "lainnya -> arah 0° (kanan)" melewati kolong laser!',
   },
 
-  // LEVEL 10: Slalom Ganda Master Drone
+  // LEVEL 10: Gerbang Bumerang Master Drone (Seru & Ramah Anak SD)
   {
     id: 10,
-    title: 'Slalom Master Drone',
-    start: { x: 20, y: 20 },
-    chip: { x: 20, y: 80 },
-    goal: { x: 80, y: 80 },
+    title: 'Bumerang Master Drone',
+    start: { x: 28, y: 20 },
+    chip: { x: 60, y: 52 },
+    goal: { x: 24, y: 80 },
     walls: [
-      { x1: 0, y1: 42, x2: 65, y2: 42 },
-      { x1: 35, y1: 68, x2: 100, y2: 68 },
+      { x1: 0, y1: 44, x2: 38, y2: 44 },
+      { x1: 0, y1: 58, x2: 38, y2: 58 },
     ],
     availableBlocks: ['HEADING', 'IF', 'IF_ELSE'],
     availableConds: ['NO_CHIP', 'X_LT', 'X_GT', 'Y_LT', 'Y_GT'],
-    optimalBlocks: 7,
-    tip: 'Tantangan pamungkas! Lewati celah kanan di bawah y=55, lalu celah kiri di atas y=68 untuk meraih Chip dan mendarat!',
+    optimalBlocks: 5,
+    tip: 'Tantangan terakhir! Dua laser menghalangi jalan lurus ke atas. Gunakan "jika tidak punya Chip ⚡ -> arah 45° (serong kanan-atas ↗️)", dan "lainnya -> arah 135° (serong kiri-atas ↖️)" seperti bumerang!',
   },
 ];

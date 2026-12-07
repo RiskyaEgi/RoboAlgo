@@ -13,6 +13,8 @@ import {
   Music,
   BookOpen,
   UserCircle2,
+  RotateCcw,
+  CheckCircle2,
 } from 'lucide-react';
 import { GameMode, RobotSkinId } from '@/types/game';
 import { sound } from '@/lib/audio';
@@ -30,6 +32,7 @@ interface NavbarProps {
   onSelectLevel: (id: number) => void;
   skin: RobotSkinId;
   onChangeSkin: (skin: RobotSkinId) => void;
+  onOpenResetAll: () => void;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
@@ -43,6 +46,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   onSelectLevel,
   skin,
   onChangeSkin,
+  onOpenResetAll,
 }) => {
   const [isMuted, setIsMuted] = useState(sound.getIsMuted());
   const [isMusicOn, setIsMusicOn] = useState(sound.getIsBgmEnabled());
@@ -266,10 +270,19 @@ export const Navbar: React.FC<NavbarProps> = ({
               })}
             </nav>
 
-            <div className="flex items-center gap-2 ml-auto">
+            <div className="flex flex-wrap items-center gap-2 ml-auto">
+              {/* Auto-Save Status Pill */}
+              <div
+                className="hidden sm:flex items-center gap-1 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-xl text-[11px] font-bold text-emerald-700"
+                title="Progres level, bintang, dan susunan balok otomatis tersimpan di perangkat ini"
+              >
+                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                <span>Tersimpan Otomatis</span>
+              </div>
+
               <div
                 className="flex items-center gap-1.5 bg-amber-50 border border-amber-200/90 px-2.5 py-1 rounded-xl text-xs font-extrabold text-amber-800 shadow-2xs"
-                title="Total Bintang Terkumpul"
+                title="Total Bintang Terkumpul di Mode Ini"
               >
                 <Star className="w-3.5 h-3.5 text-amber-500 fill-amber-400" />
                 <span>{totalStars}</span>
@@ -294,6 +307,20 @@ export const Navbar: React.FC<NavbarProps> = ({
                   <option value="mecha">Mecha Sirkuit</option>
                 </select>
               </div>
+
+              {/* Reset All Games Button */}
+              <button
+                type="button"
+                onClick={() => {
+                  sound.playClick();
+                  onOpenResetAll();
+                }}
+                className="flex items-center gap-1 px-2.5 py-1 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold transition cursor-pointer"
+                title="Hapus seluruh progres tersimpan dan mulai ulang semua permainan dari awal"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                <span>Reset Semua</span>
+              </button>
             </div>
           </div>
         )}
