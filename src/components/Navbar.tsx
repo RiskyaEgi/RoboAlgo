@@ -4,7 +4,6 @@ import React, { useState } from 'react';
 import {
   Volume2,
   VolumeX,
-  Bot,
   Star,
   Calculator,
   Map,
@@ -16,6 +15,7 @@ import {
   RotateCcw,
   CheckCircle2,
 } from 'lucide-react';
+import Image from 'next/image';
 import { GameMode, RobotSkinId } from '@/types/game';
 import { sound } from '@/lib/audio';
 
@@ -80,15 +80,20 @@ export const Navbar: React.FC<NavbarProps> = ({
               }}
               className="flex items-center gap-2.5 text-left cursor-pointer"
             >
-              <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-violet-600 to-indigo-500 flex items-center justify-center text-white shadow-md shadow-indigo-200">
-                <Bot className="w-5 h-5" />
-              </div>
+              <Image
+                src="/roboalgo-logo.jpg"
+                alt="Logo RoboAlgo"
+                width={1024}
+                height={571}
+                priority
+                className="h-11 w-auto rounded-xl border border-slate-800 shadow-md shadow-indigo-200"
+              />
               <div>
-                <h1 className="text-base sm:text-lg font-extrabold tracking-tight text-slate-800 leading-none">
-                  <span className="text-violet-700">RoboAlgo</span>
-                </h1>
-                <span className="text-[10px] font-semibold text-slate-400 tracking-wide block">
-                  CT Algoritma • SD Kelas 5
+                <h1 className="sr-only">RoboAlgo</h1>
+                <span className="text-[10px] font-semibold text-slate-400 tracking-wide block leading-tight">
+                  CT Algoritma
+                  <br />
+                  SD Kelas 5
                 </span>
               </div>
             </button>

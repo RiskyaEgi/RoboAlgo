@@ -13,7 +13,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'AlgoBot: Game Edukasi Computational Thinking (Aspek Algoritma) - SD Kelas 5',
+  title: 'RoboAlgo: Game Edukasi Computational Thinking (Aspek Algoritma) - SD Kelas 5',
   description:
     'Game edukasi interaktif berbasis web untuk melatih kemampuan berpikir komputasional (Computational Thinking) pada aspek perancangan algoritma untuk siswa SD kelas 5. Skripsi Universitas Muhammadiyah Surakarta.',
 };
