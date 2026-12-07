@@ -3,7 +3,7 @@
 import React, { useEffect } from 'react';
 import confetti from 'canvas-confetti';
 import { BlockItem, DroneBlock, GameMode } from '@/types/game';
-import { Star } from 'lucide-react';
+import { Star, Zap, Clock, CheckCircle2 } from 'lucide-react';
 import { sound } from '@/lib/audio';
 
 interface SuccessModalProps {
@@ -19,6 +19,11 @@ interface SuccessModalProps {
   usedBlocksCount: number;
   optimalBlocks: number;
   mathEquation?: string;
+  isFastWay?: boolean;
+  durationSeconds?: number;
+  fastTip?: string;
+  stepsMoved?: number;
+  optimalSteps?: number;
   onNextLevel: () => void;
   onStay: () => void;
 }
@@ -105,6 +110,11 @@ export const SuccessModal: React.FC<SuccessModalProps> = ({
   usedBlocksCount,
   optimalBlocks,
   mathEquation,
+  isFastWay = false,
+  durationSeconds,
+  fastTip,
+  stepsMoved,
+  optimalSteps,
   onNextLevel,
   onStay,
 }) => {
@@ -158,12 +168,34 @@ export const SuccessModal: React.FC<SuccessModalProps> = ({
               ? 'Perhitungan matematika dan algoritma langkahmu tepat sasaran!'
               : 'Robot berhasil dipandu sampai ke titik tujuan!'}
           </p>
+
+          {/* 2-Way Completion Method & Travel Time Badge */}
+          <div className="mt-2.5 flex flex-wrap items-center justify-center gap-1.5">
+            {isFastWay ? (
+              <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-gradient-to-r from-amber-100 to-yellow-100 border border-amber-400 text-amber-900 font-extrabold text-[11px] shadow-2xs">
+                <Zap className="w-3.5 h-3.5 text-amber-600 fill-amber-500" />
+                <span>⚡ Diselesaikan dengan Cara Cepat!</span>
+              </span>
+            ) : (
+              <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-300 text-emerald-800 font-extrabold text-[11px]">
+                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                <span>🟢 Berhasil dengan Cara Mudah!</span>
+              </span>
+            )}
+
+            {typeof durationSeconds === 'number' && durationSeconds > 0 && (
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-100 border border-slate-200 text-slate-700 font-bold text-[11px]">
+                <Clock className="w-3 h-3 text-slate-500" />
+                <span>{durationSeconds.toFixed(1)} detik</span>
+              </span>
+            )}
+          </div>
         </div>
 
         {/* Concrete Math Equation Box (Only in Math Mode) */}
         {mode === 'math' && mathEquation && (
-          <div className="bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-3 my-3 text-center">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-700 block mb-1">
+          <div className="bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-2.5 my-2.5 text-center">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-700 block mb-0.5">
               🧮 Hitungan Energi Robotmu:
             </span>
             <span className="text-sm sm:text-base font-black text-emerald-950 font-mono">
@@ -173,12 +205,12 @@ export const SuccessModal: React.FC<SuccessModalProps> = ({
         )}
 
         {/* Efficiency & Collectible Breakdown */}
-        <div className="bg-slate-50 rounded-2xl border border-slate-200 p-3 my-3 text-xs space-y-1.5">
+        <div className="bg-slate-50 rounded-2xl border border-slate-200 p-3 my-2.5 text-xs space-y-1.5">
           <div className="flex items-center justify-between">
             <span className="text-slate-600 font-medium">📍 Sampai di Tujuan:</span>
             <span className="font-bold text-emerald-600">Berhasil ✅</span>
           </div>
-          {mode === 'maze' && totalChips > 0 && (
+          {(mode === 'maze' || mode === 'maze3d') && totalChips > 0 && (
             <div className="flex items-center justify-between">
               <span className="text-slate-600 font-medium">⚡ Chip Energi Terkumpul:</span>
               <span className="font-bold text-slate-800">
@@ -187,6 +219,21 @@ export const SuccessModal: React.FC<SuccessModalProps> = ({
               </span>
             </div>
           )}
+          {mode === 'math' &&
+            typeof stepsMoved === 'number' &&
+            typeof optimalSteps === 'number' && (
+              <div className="flex items-center justify-between">
+                <span className="text-slate-600 font-medium">👣 Rute Langkah:</span>
+                <span
+                  className={`font-bold ${
+                    stepsMoved <= optimalSteps ? 'text-emerald-600' : 'text-amber-600'
+                  }`}
+                >
+                  {stepsMoved} langkah (Pintas ≤{optimalSteps}){' '}
+                  {stepsMoved <= optimalSteps ? '⚡' : '🟢'}
+                </span>
+              </div>
+            )}
           <div className="flex items-center justify-between">
             <span className="text-slate-600 font-medium">🧩 Efisiensi Algoritma:</span>
             <span
@@ -199,6 +246,16 @@ export const SuccessModal: React.FC<SuccessModalProps> = ({
             </span>
           </div>
         </div>
+
+        {/* Challenge Prompt if solved with Easy Way */}
+        {!isFastWay && fastTip && (
+          <div className="bg-amber-50/90 border border-amber-300 rounded-2xl p-2.5 mb-3 text-[11px] text-amber-950 leading-relaxed">
+            <span className="font-extrabold text-amber-800 block mb-0.5">
+              ⚡ Mau Lebih Cepat Sampai &amp; Raih 3 Bintang?
+            </span>
+            <span>{fastTip}</span>
+          </div>
+        )}
 
         {/* Code Preview */}
         <div className="mb-4">

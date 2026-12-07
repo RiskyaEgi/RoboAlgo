@@ -13,6 +13,7 @@ import {
   Play,
   Move,
   ShieldAlert,
+  Zap,
 } from 'lucide-react';
 import { sound } from '@/lib/audio';
 
@@ -161,6 +162,38 @@ export const GameRulesView: React.FC<GameRulesViewProps> = ({ onBack }) => {
             </div>
           </section>
 
+          {/* Section 1.5: 2 Ways to Solve Every Level */}
+          <section className="bg-gradient-to-r from-emerald-50 via-amber-50 to-violet-50 rounded-2xl border border-amber-200/90 p-5">
+            <h3 className="text-sm sm:text-base font-black text-slate-800 flex items-center gap-2 mb-3">
+              <Zap className="w-4 h-4 text-amber-500 fill-amber-500" />
+              <span>2 Cara Menyelesaikan Setiap Tantangan (Bebas Pilih Strategimu!)</span>
+            </h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 text-xs">
+              <div className="bg-white/90 rounded-xl border border-emerald-200 p-3.5 space-y-1">
+                <span className="inline-flex items-center gap-1 font-black text-emerald-700 text-xs sm:text-sm">
+                  🟢 Cara 1: Cara Mudah (Langkah Dasar)
+                </span>
+                <p className="text-slate-600 leading-relaxed font-medium">
+                  Menyusun balok perintah satu per satu secara manual atau melewati jalur memutar
+                  yang lebih mudah dipikirkan. Robot tetap sampai ke tujuan dengan selamat (1–2
+                  Bintang), namun waktu perjalanannya lebih lama.
+                </p>
+              </div>
+              <div className="bg-white/90 rounded-xl border border-amber-300 p-3.5 space-y-1">
+                <span className="inline-flex items-center gap-1 font-black text-amber-700 text-xs sm:text-sm">
+                  ⚡ Cara 2: Cara Cepat (Algoritma Pintar • 3 Bintang)
+                </span>
+                <p className="text-slate-600 leading-relaxed font-medium">
+                  Menantang pikiranmu menggunakan jalur pintas, balok <em>ulangi sampai</em>,{' '}
+                  <em>jika jalan</em>, operasi perkalian/pembagian, atau sudut terbang diagonal
+                  (jumlah balok ≤ Target Optimal). Robot akan mengaktifkan{' '}
+                  <strong>Laju Cepat (Turbo)</strong> sehingga tiba jauh lebih cepat &amp; meraih{' '}
+                  <strong>3 Bintang (⭐⭐⭐)</strong>!
+                </p>
+              </div>
+            </div>
+          </section>
+
           {/* Section 2: Rules for 4 Game Modes */}
           <section>
             <h3 className="text-sm sm:text-base font-black text-slate-800 flex items-center gap-2 mb-4">
@@ -248,9 +281,10 @@ export const GameRulesView: React.FC<GameRulesViewProps> = ({ onBack }) => {
                   <li className="flex items-start gap-2">
                     <span className="font-black text-rose-600 shrink-0">🧩</span>
                     <span>
-                      <strong>Batas Sisa Blok:</strong> Pada level perulangan dan kondisi, perhatikan
-                      indikator <strong>&quot;Sisa Blok&quot;</strong> di kanan atas kanvas. Gunakan blok{' '}
-                      <em>ulangi sampai</em> agar tidak kehabisan balok!
+                      <strong>Target Blok Optimal (Cara Cepat):</strong> Kamu bebas menyusun banyak
+                      balok untuk mencoba <strong>Cara Mudah</strong>. Namun jika jumlah balokmu ≤{' '}
+                      <strong>Target ⭐</strong> di kanan atas kanvas, Robot akan melaju ekstra
+                      cepat (<strong>Cara Cepat</strong>)!
                     </span>
                   </li>
                 </ul>

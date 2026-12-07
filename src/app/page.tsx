@@ -118,6 +118,10 @@ export default function Home() {
   const [feedbackMsg, setFeedbackMsg] = useState<string | null>(null);
   const [isSuccessModalOpen, setIsSuccessModalOpen] = useState<boolean>(false);
   const [earnedStarsModal, setEarnedStarsModal] = useState<number>(1);
+  // 2-Way Solution System (Cara Mudah vs Cara Cepat)
+  const [lastRunDurationSec, setLastRunDurationSec] = useState<number>(0);
+  const [lastStepsMoved, setLastStepsMoved] = useState<number>(0);
+  const [isTurboRunning, setIsTurboRunning] = useState<boolean>(false);
   const [mazeStars, setMazeStars] = useState<Record<number, number>>({});
   const [maze3dStars, setMaze3dStars] = useState<Record<number, number>>({});
   const [mathStars, setMathStars] = useState<Record<number, number>>({});
@@ -493,6 +497,12 @@ export default function Home() {
     setStatus('running');
     cancelExecutionRef.current = false;
 
+    // Cara Cepat: blok ringkas (≤ target optimal) -> Drone terbang dengan Laju Cepat
+    const isTurboCandidate =
+      usedBlocksCount > 0 && usedBlocksCount <= currentDroneLevel.optimalBlocks;
+    setIsTurboRunning(isTurboCandidate);
+    const runStartedAt = performance.now();
+
     const evalDroneHeading = (
       list: DroneBlock[],
       x: number,
@@ -524,7 +534,17 @@ export default function Home() {
       return null;
     };
 
-    const tickDelay = speed === 'slow' ? 75 : speed === 'normal' ? 42 : 20;
+    const tickDelay = isTurboCandidate
+      ? speed === 'slow'
+        ? 45
+        : speed === 'normal'
+          ? 25
+          : 12
+      : speed === 'slow'
+        ? 75
+        : speed === 'normal'
+          ? 42
+          : 20;
     const STEP_DIST = 1.6;
     let ticks = 0;
     let passedGoalWithoutChip = false;
@@ -600,6 +620,8 @@ export default function Home() {
           setActiveBlockId(null);
           setStatus('success');
           const stars = usedBlocksCount <= currentDroneLevel.optimalBlocks ? 3 : 2;
+          setLastRunDurationSec((performance.now() - runStartedAt) / 1000);
+          setLastStepsMoved(0);
           setEarnedStarsModal(stars);
           saveBestStarsToStorage('roboalgo_drone_stars', currentDroneLevel.id, stars, setDroneStars);
           setIsSuccessModalOpen(true);
@@ -652,16 +674,21 @@ export default function Home() {
     setStatus('running');
     cancelExecutionRef.current = false;
 
+    // Cara Cepat: blok ringkas (≤ target optimal) -> Robot melaju dengan Laju Cepat
+    const isTurboCandidate =
+      usedBlocksCount > 0 && usedBlocksCount <= currentLevel.optimalBlocks;
+    setIsTurboRunning(isTurboCandidate);
+    const runStartedAt = performance.now();
+    let moveStepsCount = 0;
+
     let reachedGoal = false;
     let hasFailed = false;
     let failReason = '';
     let stepCounter = 0;
 
-    const speedDelayMap: Record<ExecutionSpeed, number> = {
-      slow: 620,
-      normal: 360,
-      fast: 170,
-    };
+    const speedDelayMap: Record<ExecutionSpeed, number> = isTurboCandidate
+      ? { slow: 360, normal: 200, fast: 100 }
+      : { slow: 620, normal: 360, fast: 170 };
     const STEP_DELAY = speedDelayMap[speed];
 
     const evalBlockSequence = async (seq: BlockItem[]): Promise<void> => {
@@ -691,6 +718,7 @@ export default function Home() {
           }
 
           const next = stepCoord(curRow, curCol, curDir);
+          moveStepsCount += 1;
           curRow = next.row;
           curCol = next.col;
           const cellKey = `${curRow},${curCol}`;
@@ -826,10 +854,14 @@ export default function Home() {
         setMathEquation(`${eqParts.join(' ')} = ${curEnergy} ✅`);
       }
 
-      if (usedBlocksCount <= currentLevel.optimalBlocks) {
+      const withinOptimalSteps =
+        mode !== 'math' || moveStepsCount <= (currentLevel.optimalSteps ?? Infinity);
+      if (usedBlocksCount <= currentLevel.optimalBlocks && withinOptimalSteps) {
         stars += 1;
       }
 
+      setLastRunDurationSec((performance.now() - runStartedAt) / 1000);
+      setLastStepsMoved(moveStepsCount);
       setStatus('success');
       setEarnedStarsModal(stars);
 
@@ -1030,6 +1062,15 @@ export default function Home() {
                 </span>
               </button>
 
+              {status === 'running' && isTurboRunning && (
+                <span
+                  className="flex items-center gap-1 px-2.5 py-2.5 rounded-xl bg-gradient-to-r from-amber-300 to-yellow-300 border border-amber-500 text-amber-950 font-extrabold text-[11px] shadow-2xs animate-pulse whitespace-nowrap"
+                  title="Cara Cepat: algoritmamu ringkas, Robot melaju lebih cepat!"
+                >
+                  ⚡ Laju Cepat!
+                </span>
+              )}
+
               {status === 'idle' ? (
                 <button
                   onClick={() => {
@@ -1099,6 +1140,23 @@ export default function Home() {
                   <p className="font-medium">{feedbackMsg || activeLevelObj.tip}</p>
                 </div>
               </div>
+
+              {!feedbackMsg && (activeLevelObj.easyTip || activeLevelObj.fastTip) && (
+                <div className="flex flex-col gap-1.5 pt-2 border-t border-slate-200/80 text-[11px] sm:text-xs leading-relaxed">
+                  {activeLevelObj.easyTip && (
+                    <div className="bg-emerald-50 border border-emerald-200 rounded-xl px-2.5 py-1.5 text-emerald-950">
+                      <span className="font-extrabold text-emerald-700">🟢 Cara Mudah: </span>
+                      <span className="font-medium">{activeLevelObj.easyTip}</span>
+                    </div>
+                  )}
+                  {activeLevelObj.fastTip && (
+                    <div className="bg-amber-50 border border-amber-300 rounded-xl px-2.5 py-1.5 text-amber-950">
+                      <span className="font-extrabold text-amber-700">⚡ Cara Cepat (3⭐): </span>
+                      <span className="font-medium">{activeLevelObj.fastTip}</span>
+                    </div>
+                  )}
+                </div>
+              )}
 
               {status === 'failed' && (
                 <div className="pt-2 border-t border-rose-200/80 flex flex-col gap-2">
@@ -1210,6 +1268,11 @@ export default function Home() {
         usedBlocksCount={usedBlocksCount}
         optimalBlocks={activeLevelObj.optimalBlocks}
         mathEquation={mathEquation}
+        isFastWay={earnedStarsModal >= 3}
+        durationSeconds={lastRunDurationSec}
+        fastTip={activeLevelObj.fastTip}
+        stepsMoved={mode === 'math' ? lastStepsMoved : undefined}
+        optimalSteps={mode === 'math' ? currentLevel.optimalSteps : undefined}
         onStay={() => {
           resetRobotOnly(currentLevel, currentDroneLevel);
         }}

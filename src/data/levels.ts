@@ -1,7 +1,7 @@
 import { MazeLevel } from '@/types/game';
 
 export const MAZE_LEVELS: MazeLevel[] = [
-  // LEVEL 1: Garis Lurus Sederhana (2 Langkah)
+  // LEVEL 1: Garis Lurus (Manual 4 Blok vs Loop Cepat 2 Blok)
   {
     id: 1,
     title: 'Langkah Pertama Robot',
@@ -10,7 +10,7 @@ export const MAZE_LEVELS: MazeLevel[] = [
       [0, 0, 0, 0, 0, 0, 0, 0],
       [0, 0, 0, 0, 0, 0, 0, 0],
       [0, 0, 0, 0, 0, 0, 0, 0],
-      [0, 0, 2, 4, 3, 0, 0, 0],
+      [0, 2, 1, 4, 1, 3, 0, 0],
       [0, 0, 0, 0, 0, 0, 0, 0],
       [0, 0, 0, 0, 0, 0, 0, 0],
       [0, 0, 0, 0, 0, 0, 0, 0],
@@ -18,40 +18,48 @@ export const MAZE_LEVELS: MazeLevel[] = [
     startDir: 'RIGHT',
     maxBlocks: Infinity,
     optimalBlocks: 2,
+    optimalSteps: 4,
     toolbox: [
       { type: 'MOVE_FORWARD' },
       { type: 'TURN', turnDir: 'LEFT' },
       { type: 'TURN', turnDir: 'RIGHT' },
+      { type: 'REPEAT_UNTIL_GOAL' },
     ],
-    tip: 'Susun dua blok "bergerak maju" untuk mengambil Chip Energi ⚡ lalu masuk ke titik tujuan!',
+    tip: 'Pilih caramu! Susun manual satu per satu atau gunakan perulangan cepat menuju tujuan.',
+    easyTip: 'Susun 4 blok "bergerak maju" secara berurutan dari atas ke bawah.',
+    fastTip: 'Masukkan 1 blok "bergerak maju" ke dalam "ulangi sampai 📍" (2 blok, laju cepat ⚡)!',
   },
 
-  // LEVEL 2: Belokan Zig-Zag Pertama
+  // LEVEL 2: Dua Jalur (Jalur L Mudah vs Tangga Pintas Cepat)
   {
     id: 2,
-    title: 'Belok Kiri dan Kanan',
+    title: 'Jalur Memutar vs Jalan Pintas',
     grid: [
       [0, 0, 0, 0, 0, 0, 0, 0],
       [0, 0, 0, 0, 0, 0, 0, 0],
-      [0, 0, 0, 0, 0, 0, 0, 0],
-      [0, 0, 0, 4, 3, 0, 0, 0],
-      [0, 0, 2, 1, 0, 0, 0, 0],
+      [0, 0, 0, 4, 3, 1, 1, 0],
+      [0, 0, 4, 1, 0, 0, 1, 0],
+      [0, 2, 1, 1, 1, 1, 1, 0],
       [0, 0, 0, 0, 0, 0, 0, 0],
       [0, 0, 0, 0, 0, 0, 0, 0],
       [0, 0, 0, 0, 0, 0, 0, 0],
     ],
     startDir: 'RIGHT',
     maxBlocks: Infinity,
-    optimalBlocks: 6,
+    optimalBlocks: 5,
+    optimalSteps: 5,
     toolbox: [
       { type: 'MOVE_FORWARD' },
       { type: 'TURN', turnDir: 'LEFT' },
       { type: 'TURN', turnDir: 'RIGHT' },
+      { type: 'REPEAT_UNTIL_GOAL' },
     ],
-    tip: 'Padukan "bergerak maju", "belok kiri ↺", dan "belok kanan ↻" untuk melewati tikungan!',
+    tip: 'Ada 2 rute! Rute luar lebih mudah dibayangkan, sedangkan tangga tengah lebih dekat & cepat.',
+    easyTip: 'Lewat jalan luar kanan (maju 5x, belok kiri, maju 2x, belok kiri, maju 2x).',
+    fastTip: 'Potong lewat tangga tengah memakai "ulangi sampai" (maju, belok kiri, maju, belok kanan) — hanya 5 langkah & ambil semua Chip ⚡!',
   },
 
-  // LEVEL 3: Perulangan Lurus (Repeat Until Goal)
+  // LEVEL 3: Perulangan Lurus Panjang
   {
     id: 3,
     title: 'Ulangi Sampai Tujuan',
@@ -66,47 +74,53 @@ export const MAZE_LEVELS: MazeLevel[] = [
       [0, 0, 0, 0, 0, 0, 0, 0],
     ],
     startDir: 'RIGHT',
-    maxBlocks: 2,
+    maxBlocks: Infinity,
     optimalBlocks: 2,
+    optimalSteps: 5,
     toolbox: [
       { type: 'MOVE_FORWARD' },
       { type: 'TURN', turnDir: 'LEFT' },
       { type: 'TURN', turnDir: 'RIGHT' },
       { type: 'REPEAT_UNTIL_GOAL' },
     ],
-    tip: 'Capai ujung jalan hanya dengan 2 blok! Masukkan "bergerak maju" ke dalam blok "ulangi sampai".',
+    tip: 'Lorong lurus 5 petak! Kamu bisa menyusun manual atau mengaktifkan perulangan kilat.',
+    easyTip: 'Susun 5 blok "bergerak maju" satu per satu.',
+    fastTip: 'Gunakan 2 blok saja: "ulangi sampai 📍" berisi "bergerak maju" agar Robot melesat cepat!',
   },
 
-  // LEVEL 4: Tangga Berulang (Multiple Blocks inside Repeat)
+  // LEVEL 4: Tangga Perulangan vs Jalan Luar
   {
     id: 4,
-    title: 'Tangga Perulangan',
+    title: 'Tangga Pintas vs Jalan Luar',
     grid: [
       [0, 0, 0, 0, 0, 0, 0, 0],
       [0, 0, 0, 0, 0, 0, 0, 0],
-      [0, 0, 0, 0, 3, 0, 0, 0],
-      [0, 0, 0, 4, 1, 0, 0, 0],
-      [0, 0, 4, 1, 0, 0, 0, 0],
-      [0, 2, 1, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 3, 1, 1, 0],
+      [0, 0, 0, 4, 1, 0, 1, 0],
+      [0, 0, 4, 1, 0, 0, 1, 0],
+      [0, 2, 1, 1, 1, 1, 1, 0],
       [0, 0, 0, 0, 0, 0, 0, 0],
       [0, 0, 0, 0, 0, 0, 0, 0],
     ],
     startDir: 'RIGHT',
-    maxBlocks: 5,
+    maxBlocks: Infinity,
     optimalBlocks: 5,
+    optimalSteps: 6,
     toolbox: [
       { type: 'MOVE_FORWARD' },
       { type: 'TURN', turnDir: 'LEFT' },
       { type: 'TURN', turnDir: 'RIGHT' },
       { type: 'REPEAT_UNTIL_GOAL' },
     ],
-    tip: 'Susun pola tangga (maju, belok kiri, maju, belok kanan) di dalam satu blok "ulangi sampai"!',
+    tip: 'Jalur tangga tengah hanya 6 langkah, sedangkan jalur luar memutar 10 langkah!',
+    easyTip: 'Ikuti koridor luar kanan (lurus ke ujung kanan, belok kiri naik ke atas, lalu belok kiri ke tujuan).',
+    fastTip: 'Lewati tangga pintas tengah dengan 1 blok "ulangi sampai" berisi (maju, belok kiri, maju, belok kanan)!',
   },
 
   // LEVEL 5: Sekuensial + Perulangan
   {
     id: 5,
-    title: 'Belok Lalu Ulangi',
+    title: 'Belok Lalu Meluncur',
     grid: [
       [0, 0, 0, 0, 0, 0, 0, 0],
       [0, 0, 0, 0, 0, 0, 0, 0],
@@ -118,15 +132,18 @@ export const MAZE_LEVELS: MazeLevel[] = [
       [0, 0, 0, 0, 0, 0, 0, 0],
     ],
     startDir: 'RIGHT',
-    maxBlocks: 5,
+    maxBlocks: Infinity,
     optimalBlocks: 5,
+    optimalSteps: 6,
     toolbox: [
       { type: 'MOVE_FORWARD' },
       { type: 'TURN', turnDir: 'LEFT' },
       { type: 'TURN', turnDir: 'RIGHT' },
       { type: 'REPEAT_UNTIL_GOAL' },
     ],
-    tip: 'Maju 2 langkah dan belok kanan dulu, baru gunakan "ulangi sampai" untuk meluncur ke tujuan!',
+    tip: 'Belok di sudut pertama, lalu meluncur lurus ke bawah menuju tujuan!',
+    easyTip: 'Susun manual: maju 2x, belok kanan, lalu maju 4x satu per satu (7 blok).',
+    fastTip: 'Maju 2x & belok kanan, lalu pasang "ulangi sampai -> bergerak maju" (5 blok, mode cepat ⚡)!',
   },
 
   // LEVEL 6: Kondisi Jika Jalan ke Kiri
@@ -144,8 +161,9 @@ export const MAZE_LEVELS: MazeLevel[] = [
       [0, 0, 0, 0, 0, 0, 0, 0],
     ],
     startDir: 'RIGHT',
-    maxBlocks: 4,
+    maxBlocks: Infinity,
     optimalBlocks: 4,
+    optimalSteps: 13,
     toolbox: [
       { type: 'MOVE_FORWARD' },
       { type: 'TURN', turnDir: 'LEFT' },
@@ -153,7 +171,9 @@ export const MAZE_LEVELS: MazeLevel[] = [
       { type: 'REPEAT_UNTIL_GOAL' },
       { type: 'IF_PATH', pathDir: 'LEFT' },
     ],
-    tip: 'Pasang blok "jika jalan ke kiri ↺" di dalam "ulangi sampai" agar robot otomatis berbelok saat ada belokan kiri!',
+    tip: 'Jalur melingkar ke kiri! Bisa disusun manual langkah demi langkah atau otomatis dengan sensor.',
+    easyTip: 'Susun manual blok "bergerak maju" dan "belok kiri ↺" di setiap sudut jalan.',
+    fastTip: 'Hanya 4 blok! Masukkan "bergerak maju" dan "jika jalan ke kiri ↺ -> belok kiri" di dalam "ulangi sampai"!',
   },
 
   // LEVEL 7: Kondisi Jika Jalan ke Kanan
@@ -171,8 +191,9 @@ export const MAZE_LEVELS: MazeLevel[] = [
       [0, 0, 0, 0, 0, 0, 0, 0],
     ],
     startDir: 'RIGHT',
-    maxBlocks: 4,
+    maxBlocks: Infinity,
     optimalBlocks: 4,
+    optimalSteps: 13,
     toolbox: [
       { type: 'MOVE_FORWARD' },
       { type: 'TURN', turnDir: 'LEFT' },
@@ -180,7 +201,9 @@ export const MAZE_LEVELS: MazeLevel[] = [
       { type: 'REPEAT_UNTIL_GOAL' },
       { type: 'IF_PATH', pathDir: 'RIGHT' },
     ],
-    tip: 'Gunakan sensor "jika jalan ke kanan ↻" di dalam perulangan agar robot berbelok kanan otomatis!',
+    tip: 'Jalur memutar searah jarum jam! Gunakan cara manual atau aktifkan sensor kanan otomatis.',
+    easyTip: 'Susun manual langkah maju dan "belok kanan ↻" mengikuti setiap tikungan.',
+    fastTip: 'Hanya 4 blok! Gunakan "ulangi sampai" berisi "bergerak maju" & "jika jalan ke kanan ↻ -> belok kanan"!',
   },
 
   // LEVEL 8: Kombinasi Dua Sensor (Kiri & Kanan)
@@ -198,8 +221,9 @@ export const MAZE_LEVELS: MazeLevel[] = [
       [0, 0, 0, 0, 0, 0, 0, 0],
     ],
     startDir: 'RIGHT',
-    maxBlocks: 6,
+    maxBlocks: Infinity,
     optimalBlocks: 6,
+    optimalSteps: 16,
     toolbox: [
       { type: 'MOVE_FORWARD' },
       { type: 'TURN', turnDir: 'LEFT' },
@@ -208,7 +232,9 @@ export const MAZE_LEVELS: MazeLevel[] = [
       { type: 'IF_PATH', pathDir: 'LEFT' },
       { type: 'IF_PATH', pathDir: 'RIGHT' },
     ],
-    tip: 'Pasang dua blok sensor sekaligus (jika jalan ke kiri & jika jalan ke kanan) di dalam "ulangi sampai"!',
+    tip: 'Jalur berliku huruf S! Susun manual tiap belokan atau pasang sensor ganda agar melaju cepat.',
+    easyTip: 'Susun perintah maju, belok kiri, dan belok kanan satu per satu dari awal sampai akhir.',
+    fastTip: 'Pasang 2 sensor sekaligus ("jika jalan ke kiri" & "jika jalan ke kanan") di dalam "ulangi sampai" (6 blok)!',
   },
 
   // LEVEL 9: Percabangan Jika - Lainnya (If-Else)
@@ -226,8 +252,9 @@ export const MAZE_LEVELS: MazeLevel[] = [
       [0, 0, 0, 0, 0, 0, 0, 0],
     ],
     startDir: 'RIGHT',
-    maxBlocks: 4,
+    maxBlocks: Infinity,
     optimalBlocks: 4,
+    optimalSteps: 18,
     toolbox: [
       { type: 'MOVE_FORWARD' },
       { type: 'TURN', turnDir: 'LEFT' },
@@ -235,7 +262,9 @@ export const MAZE_LEVELS: MazeLevel[] = [
       { type: 'REPEAT_UNTIL_GOAL' },
       { type: 'IF_ELSE_PATH', pathDir: 'AHEAD' },
     ],
-    tip: 'Jika ada jalan ke depan -> bergerak maju. Lainnya (jika buntu) -> belok kiri ↺!',
+    tip: 'Spiral panjang menuju tengah! Pakai cara manual atau logika cerdas "jika - lainnya".',
+    easyTip: 'Susun manual langkah maju di setiap sisi spiral dan belok kiri di setiap ujung jalan.',
+    fastTip: 'Cukup 4 blok! Di dalam "ulangi sampai", pasang "jika jalan ke depan -> maju, lainnya -> belok kiri ↺"!',
   },
 
   // LEVEL 10: Labirin Pamungkas Programmer Cilik
@@ -253,8 +282,9 @@ export const MAZE_LEVELS: MazeLevel[] = [
       [0, 0, 0, 0, 0, 0, 0, 0],
     ],
     startDir: 'RIGHT',
-    maxBlocks: 6,
+    maxBlocks: Infinity,
     optimalBlocks: 6,
+    optimalSteps: 20,
     toolbox: [
       { type: 'MOVE_FORWARD' },
       { type: 'TURN', turnDir: 'LEFT' },
@@ -264,6 +294,8 @@ export const MAZE_LEVELS: MazeLevel[] = [
       { type: 'IF_PATH', pathDir: 'RIGHT' },
       { type: 'IF_ELSE_PATH', pathDir: 'AHEAD' },
     ],
-    tip: 'Tantangan terakhir! Gunakan strategi algoritma terbaikmu untuk memandu Robot menembus labirin ini!',
+    tip: 'Labirin Master! Taklukkan secara bertahap manual atau ciptakan robot otonom super cepat.',
+    easyTip: 'Susun perintah maju dan belok satu per satu menelusuri setiap tikungan labirin.',
+    fastTip: 'Gunakan "ulangi sampai" dengan kombinasi sensor jalan (≤ 6 blok) agar Robot melesat otomatis ke tujuan!',
   },
 ];

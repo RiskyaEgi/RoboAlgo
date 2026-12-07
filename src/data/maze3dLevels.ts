@@ -8,43 +8,51 @@ export const MAZE3D_LEVELS: MazeLevel[] = [
     grid: [
       [0, 0, 0, 0, 0, 0],
       [0, 0, 0, 0, 0, 0],
-      [0, 2, 1, 4, 3, 0],
+      [0, 2, 1, 4, 1, 3],
       [0, 0, 0, 0, 0, 0],
       [0, 0, 0, 0, 0, 0],
       [0, 0, 0, 0, 0, 0],
     ],
     startDir: 'RIGHT',
     maxBlocks: Infinity,
-    optimalBlocks: 3,
+    optimalBlocks: 2,
+    optimalSteps: 4,
     toolbox: [
       { type: 'MOVE_FORWARD' },
       { type: 'TURN', turnDir: 'LEFT' },
       { type: 'TURN', turnDir: 'RIGHT' },
+      { type: 'REPEAT_UNTIL_GOAL' },
     ],
-    tip: 'Selamat datang di Labirin 3D! Kamu bisa memutar kamera 3D di atas papan, lalu jalankan Robot melewati lorong menuju portal!',
+    tip: 'Selamat datang di Labirin 3D! Selesaikan dengan langkah dasar atau perulangan cepat.',
+    easyTip: 'Susun 4 blok "bergerak maju" satu per satu menuju bendera finis 🏁.',
+    fastTip: 'Gunakan 2 blok saja: "ulangi sampai 📍" berisi "bergerak maju" untuk melaju cepat!',
   },
 
-  // LEVEL 2: Sudut Tembok 3D
+  // LEVEL 2: Dua Jalur Menara 3D
   {
     id: 2,
     title: 'Menara Sudut 3D',
     grid: [
       [0, 0, 0, 0, 0, 0],
-      [0, 0, 0, 3, 0, 0],
-      [0, 0, 0, 4, 0, 0],
-      [0, 2, 1, 1, 0, 0],
-      [0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 3, 1, 0],
+      [0, 0, 4, 1, 1, 0],
+      [0, 2, 1, 0, 1, 0],
+      [0, 0, 1, 1, 1, 0],
       [0, 0, 0, 0, 0, 0],
     ],
     startDir: 'RIGHT',
     maxBlocks: Infinity,
     optimalBlocks: 5,
+    optimalSteps: 4,
     toolbox: [
       { type: 'MOVE_FORWARD' },
       { type: 'TURN', turnDir: 'LEFT' },
       { type: 'TURN', turnDir: 'RIGHT' },
+      { type: 'REPEAT_UNTIL_GOAL' },
     ],
-    tip: 'Maju di lorong lantai bercahaya, lalu belok kiri ke atas menuju portal menara 3D!',
+    tip: 'Putar kamera 3D! Ada lorong memutar di kanan dan tangga pintas kristal di tengah.',
+    easyTip: 'Lewat koridor luar bawah-kanan yang lurus lalu naik ke atas menuju bendera 🏁.',
+    fastTip: 'Ambil jalan pintas tangga tengah menggunakan "ulangi sampai" (maju, belok kiri, maju, belok kanan) — hanya 4 langkah!',
   },
 
   // LEVEL 3: Perulangan Lorong Panjang 3D
@@ -60,16 +68,21 @@ export const MAZE3D_LEVELS: MazeLevel[] = [
       [0, 0, 0, 0, 0, 0],
     ],
     startDir: 'RIGHT',
-    maxBlocks: 2,
+    maxBlocks: Infinity,
     optimalBlocks: 2,
+    optimalSteps: 4,
     toolbox: [
       { type: 'MOVE_FORWARD' },
+      { type: 'TURN', turnDir: 'LEFT' },
+      { type: 'TURN', turnDir: 'RIGHT' },
       { type: 'REPEAT_UNTIL_GOAL' },
     ],
-    tip: 'Gunakan blok "ulangi sampai" hanya dengan 2 blok untuk meluncur melewati dinding 3D!',
+    tip: 'Lorong kristal lurus di balik dinding 3D!',
+    easyTip: 'Susun 4 blok "bergerak maju" secara berurutan.',
+    fastTip: 'Gunakan blok "ulangi sampai" berisi "bergerak maju" (hanya 2 blok, kecepatan Turbo ⚡)!',
   },
 
-  // LEVEL 4: Tangga Benteng 3D
+  // LEVEL 4: Tangga Benteng 3D vs Koridor Luar
   {
     id: 4,
     title: 'Tangga Benteng 3D',
@@ -77,20 +90,23 @@ export const MAZE3D_LEVELS: MazeLevel[] = [
       [0, 0, 0, 0, 0, 0],
       [0, 0, 0, 0, 3, 0],
       [0, 0, 0, 4, 1, 0],
-      [0, 0, 4, 1, 0, 0],
-      [0, 2, 1, 0, 0, 0],
+      [0, 0, 4, 1, 1, 0],
+      [0, 2, 1, 1, 1, 0],
       [0, 0, 0, 0, 0, 0],
     ],
     startDir: 'RIGHT',
-    maxBlocks: 5,
+    maxBlocks: Infinity,
     optimalBlocks: 5,
+    optimalSteps: 6,
     toolbox: [
       { type: 'MOVE_FORWARD' },
       { type: 'TURN', turnDir: 'LEFT' },
       { type: 'TURN', turnDir: 'RIGHT' },
       { type: 'REPEAT_UNTIL_GOAL' },
     ],
-    tip: 'Susun pola tangga di dalam "ulangi sampai": maju, belok kiri, maju, belok kanan!',
+    tip: 'Pilih koridor siku-siku yang mudah atau tangga kristal dengan perulangan!',
+    easyTip: 'Jalan lurus ke kanan 3 langkah, belok kiri 1x, lalu jalan lurus ke atas 3 langkah (7 blok).',
+    fastTip: 'Lewati tangga kristal memakai 1 blok "ulangi sampai" (maju, belok kiri, maju, belok kanan) untuk meraih 3 Bintang!',
   },
 
   // LEVEL 5: Mengitari Pilar Tengah 3D
@@ -106,8 +122,9 @@ export const MAZE3D_LEVELS: MazeLevel[] = [
       [0, 0, 0, 0, 0, 0],
     ],
     startDir: 'RIGHT',
-    maxBlocks: 4,
+    maxBlocks: Infinity,
     optimalBlocks: 4,
+    optimalSteps: 11,
     toolbox: [
       { type: 'MOVE_FORWARD' },
       { type: 'TURN', turnDir: 'LEFT' },
@@ -115,7 +132,9 @@ export const MAZE3D_LEVELS: MazeLevel[] = [
       { type: 'REPEAT_UNTIL_GOAL' },
       { type: 'IF_PATH', pathDir: 'LEFT' },
     ],
-    tip: 'Gunakan sensor "jika jalan ke kiri ↺" di dalam perulangan untuk mengitari pilar batu 3D!',
+    tip: 'Mengitari pilar batu 3D! Susun langkah manual atau gunakan sensor belok kiri.',
+    easyTip: 'Susun blok "bergerak maju" dan "belok kiri ↺" satu per satu mengelilingi pilar.',
+    fastTip: 'Hanya 4 blok! Gunakan "ulangi sampai" berisi "bergerak maju" dan "jika jalan ke kiri ↺ -> belok kiri"!',
   },
 
   // LEVEL 6: Belok Kanan Benteng 3D
@@ -131,8 +150,9 @@ export const MAZE3D_LEVELS: MazeLevel[] = [
       [0, 0, 0, 0, 0, 0],
     ],
     startDir: 'RIGHT',
-    maxBlocks: 4,
+    maxBlocks: Infinity,
     optimalBlocks: 4,
+    optimalSteps: 10,
     toolbox: [
       { type: 'MOVE_FORWARD' },
       { type: 'TURN', turnDir: 'LEFT' },
@@ -140,7 +160,9 @@ export const MAZE3D_LEVELS: MazeLevel[] = [
       { type: 'REPEAT_UNTIL_GOAL' },
       { type: 'IF_PATH', pathDir: 'RIGHT' },
     ],
-    tip: 'Kali ini jalan selalu berbelok ke kanan! Pasang sensor "jika jalan ke kanan ↻".',
+    tip: 'Lorong berputar ke kanan! Bisa disusun manual atau otomatis memakai sensor.',
+    easyTip: 'Susun langkah maju dan belok kanan secara berurutan di tiap sudut.',
+    fastTip: 'Pasang sensor "jika jalan ke kanan ↻ -> belok kanan" di dalam "ulangi sampai" (4 blok, laju cepat ⚡)!',
   },
 
   // LEVEL 7: Zig-Zag Dua Sensor (7×7)
@@ -157,8 +179,9 @@ export const MAZE3D_LEVELS: MazeLevel[] = [
       [0, 0, 0, 0, 0, 0, 0],
     ],
     startDir: 'RIGHT',
-    maxBlocks: 6,
+    maxBlocks: Infinity,
     optimalBlocks: 6,
+    optimalSteps: 14,
     toolbox: [
       { type: 'MOVE_FORWARD' },
       { type: 'TURN', turnDir: 'LEFT' },
@@ -167,7 +190,9 @@ export const MAZE3D_LEVELS: MazeLevel[] = [
       { type: 'IF_PATH', pathDir: 'LEFT' },
       { type: 'IF_PATH', pathDir: 'RIGHT' },
     ],
-    tip: 'Arena 7×7! Pasang dua blok sensor sekaligus (jalan ke kiri & jalan ke kanan) di dalam loop!',
+    tip: 'Terowongan berliku 7×7! Pilih susunan manual atau robot bersensor ganda.',
+    easyTip: 'Putar kamera 3D untuk melihat jalur, lalu susun maju & belok satu per satu.',
+    fastTip: 'Pasang dua sensor sekaligus (jalan ke kiri & jalan ke kanan) di dalam "ulangi sampai" (6 blok)!',
   },
 
   // LEVEL 8: Spiral Kastil 3D (7×7)
@@ -184,8 +209,9 @@ export const MAZE3D_LEVELS: MazeLevel[] = [
       [0, 0, 0, 0, 0, 0, 0],
     ],
     startDir: 'RIGHT',
-    maxBlocks: 4,
+    maxBlocks: Infinity,
     optimalBlocks: 4,
+    optimalSteps: 15,
     toolbox: [
       { type: 'MOVE_FORWARD' },
       { type: 'TURN', turnDir: 'LEFT' },
@@ -193,7 +219,9 @@ export const MAZE3D_LEVELS: MazeLevel[] = [
       { type: 'REPEAT_UNTIL_GOAL' },
       { type: 'IF_ELSE_PATH', pathDir: 'AHEAD' },
     ],
-    tip: 'Gunakan blok "jika jalan ke depan -> maju, lainnya -> belok kiri" untuk menelusuri spiral 3D!',
+    tip: 'Lorong spiral menuju jantung kastil 3D!',
+    easyTip: 'Susun perintah maju dan belok kiri secara manual menelusuri tiap lorong.',
+    fastTip: 'Hanya 4 blok! Gunakan "ulangi sampai" berisi "jika jalan ke depan -> maju, lainnya -> belok kiri"!',
   },
 
   // LEVEL 9: Percabangan Ganda 3D (7×7)
@@ -210,8 +238,9 @@ export const MAZE3D_LEVELS: MazeLevel[] = [
       [0, 0, 0, 0, 0, 0, 0],
     ],
     startDir: 'RIGHT',
-    maxBlocks: 6,
+    maxBlocks: Infinity,
     optimalBlocks: 6,
+    optimalSteps: 4,
     toolbox: [
       { type: 'MOVE_FORWARD' },
       { type: 'TURN', turnDir: 'LEFT' },
@@ -220,7 +249,9 @@ export const MAZE3D_LEVELS: MazeLevel[] = [
       { type: 'IF_PATH', pathDir: 'LEFT' },
       { type: 'IF_PATH', pathDir: 'RIGHT' },
     ],
-    tip: 'Putar kamera 3D jika perlu melihat celah dinding! Padukan sensor kiri & kanan untuk menuju pusat benteng.',
+    tip: 'Lihat baik-baik dengan Kamera 3D! Ada gerbang pintas di tengah dan jalur keliling kristal di luar.',
+    easyTip: 'Susun manual langkah demi langkah mengelilingi benteng luar untuk mengambil semua Kristal ⚡, lalu masuk ke gerbang tengah 🏁.',
+    fastTip: 'Gunakan "ulangi sampai" + sensor jalan (≤ 6 blok) untuk menyapu seluruh Kristal Energi ⚡ dengan Laju Cepat!',
   },
 
   // LEVEL 10: Labirin 3D Pamungkas (7×7)
@@ -237,8 +268,9 @@ export const MAZE3D_LEVELS: MazeLevel[] = [
       [0, 0, 0, 0, 0, 0, 0],
     ],
     startDir: 'RIGHT',
-    maxBlocks: 6,
+    maxBlocks: Infinity,
     optimalBlocks: 6,
+    optimalSteps: 16,
     toolbox: [
       { type: 'MOVE_FORWARD' },
       { type: 'TURN', turnDir: 'LEFT' },
@@ -248,6 +280,8 @@ export const MAZE3D_LEVELS: MazeLevel[] = [
       { type: 'IF_PATH', pathDir: 'RIGHT' },
       { type: 'IF_ELSE_PATH', pathDir: 'AHEAD' },
     ],
-    tip: 'Misi terakhir Labirin 3D! Bawa Robot 3D melewati seluruh lorong kristal menuju portal akhir!',
+    tip: 'Ujian pamungkas Labirin 3D! Pilih cara manual bertahap atau kode sensor otomatis.',
+    easyTip: 'Susun perintah maju dan belok langkah demi langkah sampai ke bendera finis 🏁.',
+    fastTip: 'Rakit algoritma otonom ≤ 6 blok memakai "ulangi sampai" & sensor jalan agar Robot melesat cepat!',
   },
 ];

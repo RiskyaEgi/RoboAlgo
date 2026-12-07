@@ -42,6 +42,9 @@ export interface MazeLevel {
   optimalBlocks: number; // Target blok paling efisien untuk meraih 3 Bintang
   toolbox: ToolboxEntry[];
   tip: string;
+  easyTip?: string;      // Panduan Cara 1: Cara Mudah
+  fastTip?: string;      // Panduan Cara 2: Cara Cepat & Efisien
+  optimalSteps?: number; // Jumlah langkah pada jalur tercepat
   // Khusus Mode Misi Matematika (SD Kelas 5)
   startEnergy?: number;
   targetEnergy?: number;
@@ -86,4 +89,6 @@ export interface DroneLevel {
   availableConds: DroneCondType[];
   optimalBlocks: number;
   tip: string;
+  easyTip?: string;
+  fastTip?: string;
 }
